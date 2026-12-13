@@ -15,3 +15,5 @@
 如果安装后 PATH 中找不到 kiln，可通过 `racket -l setup/dirs -e '(list (find-user-console-bin-dir) (find-console-bin-dir))'` 查看 Racket 用户级与系统级命令目录，将对应目录加入 PATH。CI 直接检查这些目录中的已安装启动器。
 
 实验性原生编译：`kiln build hello --target synthetic-cortex-m4 --output firmware.elf`。要求 PATH 中 opt-20、clang-20、ld.lld-20，32 位整数，O0，合成目标布局。禁止覆盖输出，仅可信源码。报告 Flash/静态 RAM 和 512 字节预留栈，非实际栈用量。不代表真实板卡或执行验收，CI 待验证。
+
+运行 `kiln size firmware.elf --target synthetic-cortex-m4` 查看 ELF 资源统计，与 build 复用同一内存布局。目标参数选择统计布局，不证明板卡兼容性。实际栈用量仍为 null，512 字节仅为预留量。只读 JSON 输出，CI 待验收。

@@ -14,10 +14,34 @@
   (define qemu (tool 2))
   (define timeout (tool 3))
   (define flags '("--target=arm-none-eabi" "-mcpu=cortex-m4" "-mthumb" "-mfloat-abi=soft"))
+  ;; Use direct subprocess handles and real file descriptors. In CI, system*
+  ;; did not return after QEMU printed its version, even under GNU timeout.
+  ;; Avoid Racket's system* port forwarding and inherited stdin.
+  (define (bounded-exit seconds exe . xs)
+    (define log (make-temporary-file "kiln-qemu-log-~a"))
+    (dynamic-wind void
+      (lambda ()
+        (define result
+          (call-with-output-file log
+            (lambda (out)
+              (call-with-input-file "/dev/null"
+                (lambda (in)
+                  (define-values (process _out _in _err)
+                    (apply subprocess out in out exe xs))
+                  (define completed (sync/timeout seconds process))
+                  (unless completed
+                    (subprocess-kill process #t)
+                    (subprocess-wait process))
+                  (if completed (subprocess-status process) 124))))
+            #:exists 'truncate))
+        (display (file->string log))
+        (flush-output)
+        result)
+      (lambda () (delete-file log))))
   (define (run! exe . xs)
     (printf "qemu regression tool: ~a ~a\n" exe xs)
     (flush-output)
-    (unless (apply system* timeout "--kill-after=2s" "30s" exe xs)
+    (unless (zero? (apply bounded-exit 30 exe xs))
       (error 'qemu "failed or timed out: ~a ~a" exe xs)))
   (define (compile! . xs) (apply run! clang (append flags xs)))
   (define dir (make-temporary-file "kiln-qemu-~a" 'directory))
@@ -28,7 +52,7 @@
   (define (execute elf)
     (printf "qemu regression execute: ~a\n" elf)
     (flush-output)
-    (system*/exit-code timeout "--kill-after=2s" "10s" qemu
+    (bounded-exit 10 qemu
       "-M" "mps2-an386" "-cpu" "cortex-m4" "-nographic" "-monitor" "none"
       "-serial" "none" "-semihosting-config" "enable=on,target=native"
       "-kernel" elf))
