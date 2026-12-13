@@ -1,7 +1,6 @@
 #lang racket/base
 (require racket/file racket/port racket/system racket/runtime-path
-         "project-check.rkt" "source-driver.rkt" "elf-report.rkt"
-         "../kiln-analysis/elf-resources.rkt")
+         "project-check.rkt" "source-driver.rkt" "size-report.rkt")
 (provide build-project)
 (define-runtime-path startup "../kiln-runtime/experiment/cortex-m4/startup.S")
 (define-runtime-path script "../kiln-runtime/experiment/cortex-m4/link.ld")
@@ -26,16 +25,14 @@
       (apply run! clang (append flags (list "-O0" "-Wno-override-module" "-c" ir "-o" obj)))
       (apply run! clang (append flags (list "-c" startup "-o" start)))
       (run! lld "--no-undefined" "--fatal-warnings" "-T" script start obj "-o" elf)
-      (define resources (report-elf-resources elf
-                         (list (memory-region 'flash #x08000000 16384)
-                               (memory-region 'static-ram #x20000000 3584))))
+      (define resources (synthetic-cortex-m4-resources elf))
       (if (equal? (hash-ref resources 'status) "ok")
           (begin
             (copy-file elf output #f)
             (hasheq 'schema_version 1 'operation "build" 'status "ok"
                     'target "synthetic-cortex-m4" 'optimization "O0"
                     'artifact (path->string output)
-                    'resources (hash-set resources 'stack_reservation_bytes 512)
+                    'resources resources
                     'execution_verified #f 'diagnostics '()))
           (fail "failed" "KILN_BUILD_ELF_INVALID")))
     (lambda () (delete-directory/files dir))))
