@@ -35,7 +35,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y llvm-20 clang-20 lld-20
+          sudo apt-get install -y llvm-20 clang-20 lld-20 qemu-system-arm
           racket kiln-tools/native-differential.rkt opt-20 clang-20
           racket kiln-tools/native-function-differential.rkt opt-20 clang-20
           racket kiln-tools/source-native.rkt opt-20 clang-20
@@ -43,6 +43,10 @@ jobs:
           racket kiln-tools/cortex-m4-startup.rkt clang-20 ld.lld-20 llvm-readobj-20
           racket kiln-tools/project-build-smoke.rkt
           racket kiln-tools/cortex-m4-disassembly.rkt clang-20 ld.lld-20 llvm-objdump-20
+      - name: Execute bounded Cortex-M4 QEMU regression
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 5
+        run: timeout --kill-after=5s 180s racket kiln-tools/cortex-m4-qemu.rkt clang-20 ld.lld-20 qemu-system-arm timeout
       - name: Install documentation package
         run: raco pkg install --auto --name kiln --link "$PWD"
       - name: Smoke test installed CLI

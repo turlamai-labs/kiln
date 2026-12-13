@@ -25,6 +25,21 @@ kiln_vectors:
 .thumb_func
 Reset_Handler:
   cpsid i
+#ifdef KILN_QEMU_TEST
+  /* Seed RAM before initialization so zeroed emulator RAM cannot mask a bug. */
+  ldr r0, =kiln_data_probe
+  movs r1, #0
+  str r1, [r0]
+  ldr r0, =__bss_start
+  ldr r2, =__bss_end
+  mvns r1, r1
+7:
+  cmp r0, r2
+  bhs 8f
+  str r1, [r0], #4
+  b 7b
+8:
+#endif
   ldr r0, =__data_load
   ldr r1, =__data_start
   ldr r2, =__data_end
@@ -44,6 +59,9 @@ Reset_Handler:
   str r3, [r1], #4
   b 3b
 4:
+#ifdef KILN_QEMU_TEST
+  bl kiln_test_initialized
+#endif
   bl kiln_entry
   ldr r1, =kiln_result
   str r0, [r1]
@@ -51,6 +69,9 @@ Reset_Handler:
   movs r0, #1
   dmb
   str r0, [r1]
+#ifdef KILN_QEMU_TEST
+  bl kiln_test_finished
+#endif
 5:
   b 5b
 .size Reset_Handler, .-Reset_Handler
