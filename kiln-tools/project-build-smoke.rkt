@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file "project.rkt" "project-build.rkt")
+(require racket/file "project.rkt" "project-build.rkt" "size-report.rkt")
 (module+ main
   (define root (make-temporary-file "kiln-build-smoke-~a" 'directory))
   (dynamic-wind void
@@ -12,6 +12,12 @@
                    (file-exists? elf)
                    (equal? (hash-ref (hash-ref report 'resources) 'stack_reservation_bytes) 512))
         (error 'smoke "build failed: ~a" report))
+      (define sized (size-report elf))
+      (unless (equal? (hash-remove (hash-set sized 'operation "elf-resources") 'target)
+                      (hash-ref report 'resources))
+        (error 'smoke "size/build reports disagree"))
+      (unless (eq? (hash-ref sized 'native_stack_bytes) 'null)
+        (error 'smoke "unverified stack usage must remain null"))
       (define before (file->bytes elf))
       (unless (and (equal? (hash-ref (build-project project elf) 'status) "rejected")
                    (equal? before (file->bytes elf)))
