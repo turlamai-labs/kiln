@@ -19,3 +19,5 @@ Experimental native build: `kiln build hello --target synthetic-cortex-m4 --outp
 Inspect a built ELF with `kiln size firmware.elf --target synthetic-cortex-m4`. Uses the same region accounting as build. The explicit target selects an accounting layout, not proof of board compatibility. Native stack use remains null; 512 bytes is the layout reservation. Read-only, JSON output. CI pending.
 
 Simulator-only project execution: `kiln run hello --target qemu-mps2-an386 --expect 42`. Linux CI scope, trusted source, LLVM 20 and QEMU required. Compiles a separate temporary observer image, not the previously built hardware-layout ELF. Explicit signed i32 expectation checks startup and result; no device operations. External processes have bounded waits. CI pending.
+
+The installed CLI integration gate exercises capabilities, doctor, new, check-project, build, size and run on Linux. It checks exit codes, JSON envelopes, build/size equality and rejection of an incorrect expected result while preserving the built ELF. This new combined gate is pending CI.
