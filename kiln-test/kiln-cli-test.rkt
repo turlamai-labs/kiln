@@ -11,7 +11,7 @@
   (check-equal? (cdr caps) (kiln-capabilities))
   (check-equal? (invoke run-kiln-cli '("capabilities" "--json")) caps)
   (check-false (hash-ref (cdr caps) 'hardware_operations))
-  (check-equal? (hash-ref (cdr caps) 'operations) '("capabilities" "doctor" "check" "elf-resources" "new" "check-project" "build" "size"))
+  (check-equal? (hash-ref (cdr caps) 'operations) '("capabilities" "doctor" "check" "elf-resources" "new" "check-project" "build" "size" "run"))
   (check-equal? (invoke run-kiln-cli '("check")) (invoke run-source-check-cli '("check")))
   (check-equal? (invoke run-kiln-cli '("elf-resources")) (invoke run-elf-report-cli '("elf-resources")))
   (check-equal? (car (invoke run-kiln-cli '("flash"))) 2)

@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/system racket/runtime-path "source-driver.rkt")
+(require racket/file racket/system racket/runtime-path "source-driver.rkt" "bounded-process.rkt")
 (define-runtime-path startup "../kiln-runtime/experiment/cortex-m4/startup.S")
 (define-runtime-path observer "../kiln-runtime/experiment/cortex-m4/qemu-observer.S")
 (define-runtime-path script "../kiln-runtime/experiment/cortex-m4/qemu-link.ld")
@@ -17,27 +17,6 @@
   ;; Use direct subprocess handles and real file descriptors. In CI, system*
   ;; did not return after QEMU printed its version, even under GNU timeout.
   ;; Avoid Racket's system* port forwarding and inherited stdin.
-  (define (bounded-exit seconds exe . xs)
-    (define log (make-temporary-file "kiln-qemu-log-~a"))
-    (dynamic-wind void
-      (lambda ()
-        (define result
-          (call-with-output-file log
-            (lambda (out)
-              (call-with-input-file "/dev/null"
-                (lambda (in)
-                  (define-values (process _out _in _err)
-                    (apply subprocess out in out exe xs))
-                  (define completed (sync/timeout seconds process))
-                  (unless completed
-                    (subprocess-kill process #t)
-                    (subprocess-wait process))
-                  (if completed (subprocess-status process) 124))))
-            #:exists 'truncate))
-        (display (file->string log))
-        (flush-output)
-        result)
-      (lambda () (delete-file log))))
   (define (run! exe . xs)
     (printf "qemu regression tool: ~a ~a\n" exe xs)
     (flush-output)

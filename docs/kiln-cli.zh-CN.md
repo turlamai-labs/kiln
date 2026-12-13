@@ -17,3 +17,5 @@
 实验性原生编译：`kiln build hello --target synthetic-cortex-m4 --output firmware.elf`。要求 PATH 中 opt-20、clang-20、ld.lld-20，32 位整数，O0，合成目标布局。禁止覆盖输出，仅可信源码。报告 Flash/静态 RAM 和 512 字节预留栈，非实际栈用量。不代表真实板卡或执行验收，CI 待验证。
 
 运行 `kiln size firmware.elf --target synthetic-cortex-m4` 查看 ELF 资源统计，与 build 复用同一内存布局。目标参数选择统计布局，不证明板卡兼容性。实际栈用量仍为 null，512 字节仅为预留量。只读 JSON 输出，CI 待验收。
+
+模拟执行：`kiln run hello --target qemu-mps2-an386 --expect 42`。Linux CI 范围、可信源码、LLVM 20 与 QEMU；重新构建临时模拟器观测镜像，并非运行先前的硬件布局 ELF。显式有符号 32 位期望值，检查启动及结果；不操作硬件。外部进程有超时，CI 待验收。

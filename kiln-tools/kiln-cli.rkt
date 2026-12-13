@@ -1,11 +1,11 @@
 #lang racket/base
 (require json racket/match "source-check.rkt" "elf-report.rkt"
-         "source-check-cli.rkt" "elf-report-cli.rkt" "doctor.rkt" "project.rkt" "project-check.rkt" "project-build.rkt" "size-report.rkt")
+         "source-check-cli.rkt" "elf-report-cli.rkt" "doctor.rkt" "project.rkt" "project-check.rkt" "project-build.rkt" "size-report.rkt" "project-run.rkt")
 (provide kiln-capabilities run-kiln-cli)
 (define (kiln-capabilities)
   (hasheq 'schema_version 1 'operation "capabilities" 'status "ok"
           'maturity "experimental"
-          'operations '("capabilities" "doctor" "check" "elf-resources" "new" "check-project" "build" "size")
+          'operations '("capabilities" "doctor" "check" "elf-resources" "new" "check-project" "build" "size" "run")
           'source_check (source-check-capabilities)
           'elf_resources (elf-report-capabilities)
           'hardware_operations #f 'writes_artifacts #t
@@ -40,12 +40,18 @@
      (cond [(equal? (hash-ref result 'status) "ok") 0]
            [(equal? (hash-ref result 'status) "invalid_request") 2]
            [else 1])]
+    [(list "run" directory "--target" "qemu-mps2-an386" "--expect" expected)
+     (define result (run-project directory (string->number expected)))
+     (write-json result) (newline)
+     (cond [(equal? (hash-ref result 'status) "ok") 0]
+           [(equal? (hash-ref result 'status) "invalid_request") 2]
+           [else 1])]
     [(list* "check" rest)
      (run-source-check-cli (list->vector (cons "check" rest)))]
     [(list* "elf-resources" rest)
      (run-elf-report-cli (list->vector (cons "elf-resources" rest)))]
     [(or (list "--help") (list "help"))
-     (displayln "Kiln experimental CLI: capabilities [--json] | doctor [--json] | new DIRECTORY | check-project DIRECTORY | build DIRECTORY --target synthetic-cortex-m4 --output ELF | size ELF --target synthetic-cortex-m4 | check PATH [ENTRY WIDTH] | elf-resources ELF NAME START SIZE ...")
+     (displayln "Kiln experimental CLI: capabilities [--json] | doctor [--json] | new DIRECTORY | check-project DIRECTORY | build DIRECTORY --target synthetic-cortex-m4 --output ELF | size ELF --target synthetic-cortex-m4 | run DIRECTORY --target qemu-mps2-an386 --expect INTEGER | check PATH [ENTRY WIDTH] | elf-resources ELF NAME START SIZE ...")
      (displayln "Check trusted Racket source only. No hardware operations. Reports are JSON.")
      0]
     [_ (write-json (hasheq 'schema_version 1 'operation "request" 'status "invalid_request"
