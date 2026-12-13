@@ -47,6 +47,10 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         timeout-minutes: 5
         run: timeout --kill-after=5s 180s racket kiln-tools/cortex-m4-qemu.rkt clang-20 ld.lld-20 qemu-system-arm timeout
+      - name: Run experimental project simulator smoke
+        if: matrix.os == 'ubuntu-latest'
+        timeout-minutes: 5
+        run: timeout --kill-after=5s 180s racket kiln-tools/project-run-smoke.rkt
       - name: Install documentation package
         run: raco pkg install --auto --name kiln --link "$PWD"
       - name: Smoke test installed CLI
