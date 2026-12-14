@@ -2,49 +2,45 @@
 
 [English](README.md) · **简体中文**
 
-面向可靠 MCU 产品研发、正在设计中的 Racket 原生嵌入式平台。
+面向嵌入式系统的 Racket 原生编译器与开发工具。
 
-**当前状态：架构基础阶段。** 仓库提供规范、治理、可执行文档检查及初始内部前端可行性代码。尚无 MCU 编译器、目标运行时、受支持开发板或固件版本。商业级交付是工程目标，不是当前成熟度声明。
+**当前状态：实验性编译器，尚非经过验证的 MCU SDK。** Kiln 通过 LLVM 将普通 Racket 的受限子集编译为 Cortex-M4 原生机器码。安装后的 CLI 完整流程已通过 Linux 端到端 CI（[验收记录 49115133634](https://github.com/turlamai/kiln/actions/runs/49115133634)）；macOS 和 Windows 也已通过软件包安装测试。M1 阶段审查尚未关闭，没有经过验证的实体板卡。
 
-## 技术方向
+## 第一个工程
 
-开发机使用普通 `#lang racket/base` 模块、Racket 官方 expander、包系统、RackUnit 和 Scribble。通过明确的运行时能力 profile、可验证的语义及资源 IR，生成 LLVM IR，并使用固定版本 LLVM/LLD 生成原生目标文件和 ELF。评估 Nanopass 作为编译 Pass 框架。设备端采用按能力裁剪的模块化 runtime 和硬件适配层，通过 C ABI 互操作。不支持的语义必须报错；整数溢出、求值顺序和尾调用不能悄悄变成 LLVM 机器语义。
-
-复用 Racket 生态**不等于**任意 Racket 包都能在 MCU 上运行。主机宏依赖与目标运行时依赖分别审查兼容性和信任边界。不计划创建新 Scheme 方言或包管理器。
-
-默认采用 `racket/base`，通过普通 `require` 按需引入库，不承诺完整支持 base。兼容性依据实际语义与资源约束判定，不追求完整 `racket`。M1 已包含初始内部可信源码展开及绑定/phase 回归用例；尚无完整编译器或运行时。
-
-## 从这里开始
-
-当前没有可烧录产物。先阅读[架构](docs/architecture.md)、[语言契约](docs/language-contract.md)及[路线图](docs/roadmap.md)；三者为英文技术真源。使用 Racket CS 9.3 验证本阶段基础：
+使用 Racket CS 9.3，在仓库检出目录安装链接软件包，并将 Racket 启动器目录加入 PATH。完整 Linux 实验需要安装 LLVM 20 工具（opt-20、clang-20、ld.lld-20、llvm-readobj-20、llvm-objdump-20）以及 qemu-system-arm。
 
 ```sh
-racket kiln-tools/check-foundation.rkt
-raco test kiln-test
-raco pkg install --auto --name kiln --link "$PWD"
-raco setup --check-pkg-deps --pkgs kiln
-raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
+raco pkg install --auto --name kiln --link .
+kiln doctor --json
+kiln new hello
+kiln check-project hello
+kiln build hello --target synthetic-cortex-m4 --output firmware.elf
+kiln size firmware.elf --target synthetic-cortex-m4
+kiln run hello --target qemu-mps2-an386 --expect 42
 ```
 
-本地安装包包含内部前端可行性代码，尚未发布到 catalog。这些命令不验证 MCU 行为。前置要求、产物位置和清理方式见[入门与恢复](docs/getting-started.zh-CN.md)。
+示例返回 42。Build 生成新的合成布局 ELF，不覆盖已有目标文件。Size 统计真实 ELF 加载及运行区域占用，不代表实测栈消耗。Run 独立构建临时模拟镜像，验证启动及期望整数结果，而非执行此前生成的 ELF。仅允许可信工程：Racket 展开可能执行宿主代码。
+
+软件包尚未发布到 Racket catalog。参见 [CLI 指南](docs/kiln-cli.zh-CN.md)、[入门与恢复](docs/getting-started.zh-CN.md)及[英文文档导航](docs/README.md)。
 
 ## 范围与限制
 
-| 领域 | 当前证据 | 后续门禁 |
+| 领域 | 当前证据 | 边界 |
 | --- | --- | --- |
-| 主机工具 | macOS、Windows、Linux 的基础 CI | 三平台复现同一目标固件 |
-| 语言 | 拟定能力与拒绝规则 | 对照固定版本桌面 Racket 的差分测试 |
-| 原生产物 | 已选择 LLVM 原生 AOT 后端 | IR 校验、LLVM 语义与 ELF 产物检查 |
-| 硬件 | 尚无已验证目标 | 一个 Cortex-M 参考板，再到真实产品 |
-| 实时性 | 无时序保证 | 具体板卡的栈、中断与时序证据 |
-| 商业使用 | MIT 源码权利 | 单独决策经过验证的分发与支持服务 |
+| 主机 | 三平台软件包与启动器测试 | 原生端到端 CI 在 Linux |
+| 语言 | 受限整数、布尔、直接调用与控制流实验 | 不支持完整 racket/base 或任意包 |
+| 原生产物 | LLVM 验证、Cortex-M4 ELF、受限反汇编 | 合成目标，非板卡验证 |
+| 资源 | Flash/静态 RAM 统计、条件栈分析 | 无完整固件栈证明 |
+| 执行 | QEMU 启动、结果及负向测试 | 无 HIL、外设或时序验证 |
+| 自动化 | 版本化 JSON 报告与能力发现 | 实验性契约，无 MCP 或硬件操作 |
 
-RISC-V、RTOS adapter、VM 及行业集成留待后续评估。Kiln 是专业基础设施，不纳入移动应用宿主。未来若开发图形工具，须沿用家族 Rivet 或 Glaze 路线并先做原型；二者均不作为设备端 runtime 依赖。
+## 技术方向
+
+采用普通 `#lang racket/base`、官方展开器、Nanopass 编译 Pass、可验证语义及资源 IR、LLVM 原生 AOT 和 LLD。不支持的语义必须拒绝，不能静默改变。主机宏和目标运行时依赖具有不同的兼容性与信任边界。计划支持 C ABI 互操作与模块化设备运行时；不引入过渡 C 转译器、新方言或包管理器。参见英文[架构](docs/architecture.md)、[语言契约](docs/language-contract.md)和[路线图](docs/roadmap.md)。
 
 ## 参与和反馈
 
-提案与缺陷使用 [Issues](https://github.com/turlamai/kiln/issues)；检查方法见英文[贡献指南](CONTRIBUTING.md)；漏洞通过[安全政策](SECURITY.md)中的私密入口报告。诊断数据须先脱敏、检查，再主动分享。当前基础工具不会自动上传数据。
+使用 [Issues](https://github.com/turlamai/kiln/issues)、英文[贡献指南](CONTRIBUTING.md)及[安全政策](SECURITY.md)。分享诊断前请检查并脱敏；Kiln 不会自动上传诊断。[英文文档导航](docs/README.md)提供技术规范真源及双语用户指南。
 
-英文[文档导航](docs/README.md)指向需求、ADR、验证、风险、治理和下一步交接。技术规范以英文为唯一真源；本 README 与入门指南提供完整中文入口。
-
-采用 [MIT](LICENSE)。第三方授权独立适用，见[第三方政策](THIRD_PARTY_NOTICES.md)。当前没有付费版本、支持 SLA 或认证承诺。
+采用 [MIT](LICENSE)。第三方授权独立适用，见[第三方政策](THIRD_PARTY_NOTICES.md)。当前无付费版本、支持 SLA 或认证承诺。

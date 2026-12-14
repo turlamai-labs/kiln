@@ -1,6 +1,6 @@
 # Stage-gated roadmap
 
-Status: M0 complete; M1 feasibility and contracts in progress; executable experiments authorized but unrun; M2–M4 implementation unstarted. Milestone completion requires linked evidence and a maintainer review. Dates are intentionally unset until scope and hardware budgets are established.
+Status: M0 complete; M1 feasibility experiments and installed CLI end-to-end CI passed; formal M1 exit review remains open. M2 physical-board slice and M3–M4 qualification remain incomplete. Milestone completion requires linked evidence and a maintainer review. Dates are intentionally unset until scope and hardware budgets are established.
 
 | Milestone | Outcome | Exit criteria |
 | --- | --- | --- |
