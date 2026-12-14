@@ -2,49 +2,45 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-A Racket-native embedded platform being designed for dependable MCU products.
+A Racket-native compiler and development toolkit for embedded systems.
 
-**Status: architecture foundation.** This repository contains specifications, governance, executable documentation checks and initial internal frontend feasibility code. It has no MCU compiler, target runtime, supported board or firmware release. Commercial-grade delivery is the engineering goal, not a claim of current readiness.
+**Status: experimental compiler, not a qualified MCU SDK.** Kiln compiles a restricted subset of ordinary Racket to native Cortex-M4 code via LLVM. The installed CLI workflow has passed Linux end-to-end CI ([run 49115133634](https://github.com/turlamai/kiln/actions/runs/49115133634)). Package installation is also tested on macOS and Windows. M1 review remains open; no physical board is qualified.
 
-## Direction
+## First project
 
-Use ordinary `#lang racket/base` modules, Racket's official expander, packages, RackUnit and Scribble on the development machine. Compile an explicitly supported runtime capability profile through verified semantic and resource IR to LLVM IR, native objects and ELF using pinned LLVM/LLD. Evaluate Nanopass for compiler passes. Use a modular, capability-selected device runtime and hardware adapters with C ABI interoperability. Unsupported semantics must produce diagnostics; integer overflow, evaluation order and tail calls must never silently acquire LLVM machine semantics.
-
-Racket ecosystem reuse does **not** imply that arbitrary Racket packages run on a microcontroller. Host macros and target runtime dependencies have separate compatibility and trust requirements. No new Scheme dialect or package manager is planned.
-
-`racket/base` is the default entry with ordinary `require`, not a promise of complete base support. Compatibility depends on actual semantics and resource constraints. Complete `racket` support is not a goal. M1 includes initial internal trusted-source expansion and binding/phase regression fixtures; no complete compiler or runtime exists.
-
-## Start here
-
-There is nothing to flash yet. Read the [architecture](docs/architecture.md), [language contract](docs/language-contract.md) and [roadmap](docs/roadmap.md). To validate this foundation with Racket CS 9.3:
+Use Racket CS 9.3. From a checkout of this repository, install the linked package and ensure the Racket launcher directory is on PATH. For the complete Linux experiment, install LLVM 20 tools (opt-20, clang-20, ld.lld-20, llvm-readobj-20, llvm-objdump-20) and qemu-system-arm.
 
 ```sh
-racket kiln-tools/check-foundation.rkt
-raco test kiln-test
-raco pkg install --auto --name kiln --link "$PWD"
-raco setup --check-pkg-deps --pkgs kiln
-raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
+raco pkg install --auto --name kiln --link .
+kiln doctor --json
+kiln new hello
+kiln check-project hello
+kiln build hello --target synthetic-cortex-m4 --output firmware.elf
+kiln size firmware.elf --target synthetic-cortex-m4
+kiln run hello --target qemu-mps2-an386 --expect 42
 ```
 
-The local package includes internal frontend feasibility code and is not published to the catalog. The check commands do not test MCU behavior. See [getting started and recovery](docs/getting-started.md) for prerequisites, output locations and cleanup.
+The example returns 42. Build generates a new synthetic-layout ELF without overwriting an existing destination. Size reports actual ELF load/runtime region accounting, not measured stack consumption. Run builds a separate temporary simulator image and verifies startup and the expected integer. It does not execute the earlier ELF. Only trusted projects may be compiled: Racket expansion can execute host code.
+
+The package is not published to the Racket catalog. See the [CLI guide](docs/kiln-cli.md), [getting started and recovery](docs/getting-started.md) and [documentation map](docs/README.md).
 
 ## Scope and limits
 
-| Area | Current evidence | Planned gate |
+| Area | Current evidence | Boundary |
 | --- | --- | --- |
-| Host tooling | Foundation CI on macOS, Windows and Linux | Reproduce the same target image across hosts |
-| Language | Proposed capability and rejection rules | Differential tests against pinned desktop Racket |
-| Native output | LLVM native AOT is the selected backend | Verified IR, LLVM semantics and ELF artifact checks |
-| Hardware | No qualified targets | One Cortex-M reference board, then a real product |
-| Real time | No timing guarantee | Board-specific stack, interrupt and timing evidence |
-| Commercial use | MIT source rights | Separate qualified distribution/support decisions |
+| Host | Three-host package/launcher checks | Native end-to-end CI on Linux |
+| Language | Restricted integer, boolean, direct-call and control-flow experiments | Not full racket/base or arbitrary packages |
+| Native output | LLVM verification, Cortex-M4 ELF and restricted disassembly | Synthetic target, not board-qualified |
+| Resources | Flash/static RAM accounting, conditional stack analysis | No whole-firmware stack proof |
+| Execution | QEMU startup and result checks, negative controls | No HIL, peripheral or timing qualification |
+| Automation | Versioned JSON reports and capability discovery | Experimental contracts, no MCP or hardware mutation |
 
-RISC-V, RTOS adapters, a VM and industry-specific integrations are later evaluation topics. Kiln is professional infrastructure; mobile application hosts are outside its scope. Future graphical tools must use the family's Rivet or Glaze path and prototype-first workflow; neither framework is a device runtime dependency.
+## Direction
+
+Use ordinary `#lang racket/base`, official expansion, Nanopass-based compiler passes, verified semantic/resource IR, LLVM native AOT and LLD. Unsupported semantics must be rejected, not silently changed. Host macros and target runtime dependencies have distinct compatibility and trust requirements. C ABI interoperability and modular device runtime are planned; no transitional C transpiler, new dialect or package manager. See [architecture](docs/architecture.md), [language contract](docs/language-contract.md) and [roadmap](docs/roadmap.md).
 
 ## Contribute and report
 
-Use [Issues](https://github.com/turlamai/kiln/issues) for proposals and defects, [Contributing](CONTRIBUTING.md) for checks, and [Security](SECURITY.md) for private vulnerability reporting. Share only redacted, deliberately reviewed diagnostics. Nothing is automatically uploaded by the foundation tooling.
+Use [Issues](https://github.com/turlamai/kiln/issues), [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). Review and redact diagnostics before sharing; Kiln does not automatically upload them. The [documentation map](docs/README.md) links canonical English technical contracts and bilingual user guides.
 
-The [documentation map](docs/README.md) routes requirements, ADRs, validation, risks, governance and the next implementation handoff. Normative technical specifications are English; this README and the getting-started guide provide complete Chinese counterparts.
-
-[MIT](LICENSE). Third-party licenses remain independent; see [third-party policy](THIRD_PARTY_NOTICES.md). No paid edition, support SLA or certification is currently offered.
+[MIT](LICENSE). Third-party licenses remain independent; see [third-party policy](THIRD_PARTY_NOTICES.md). No paid edition, support SLA or certification is offered.

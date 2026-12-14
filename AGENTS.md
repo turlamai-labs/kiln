@@ -8,7 +8,7 @@ At every bounded slice read this file, [documentation map](docs/README.md), [han
 - Default source entry is `racket/base` with ordinary `require`. Compatibility depends on actual semantics/effects/resources, not library membership. Neither full `racket/base` nor full `racket` coverage is a goal; the host retains the full Racket ecosystem.
 - M1 executable feasibility work is authorized. Retain experiments as permanent regression tests; review evidence before freezing layouts or widening support.
 - Host compiler implementation is Racket, with Nanopass subject to dependency/fit review. The only initial backend is LLVM native AOT with LLD. C ABI and necessary C/assembly runtime and drivers are allowed; no C transpiler or VM. No hidden changes to Racket semantics to satisfy resource budgets.
-- This is architecture foundation, with no working compiler or qualified target. Preserve truthful status in both public languages.
+- This is an experimental restricted compiler with installed CLI and Linux simulator evidence, but no qualified physical target. Preserve truthful status in both public languages.
 - Contracts live in their owners listed in the documentation map. Issues own task state; ADRs own decisions. Do not duplicate queues or chat history.
 - No family source vendoring, product paywalls, issuer keys or company/private project information. Dependencies require catalog/reuse and license review.
 - GUI work, if later authorized, follows the family's prototype-first Rivet/Glaze workflow. No GUI in this bootstrap.
