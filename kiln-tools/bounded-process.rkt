@@ -13,11 +13,16 @@
               (lambda (in)
                 (define-values (process _out _in _err)
                   (apply subprocess out in out exe xs))
-                (define completed (sync/timeout seconds process))
-                (unless completed
-                  (subprocess-kill process #t)
-                  (subprocess-wait process))
-                (if completed (subprocess-status process) 124))))
+                (dynamic-wind
+                  void
+                  (lambda ()
+                    (if (sync/timeout seconds process)
+                        (subprocess-status process)
+                        124))
+                  (lambda ()
+                    (when (eq? (subprocess-status process) 'running)
+                      (subprocess-kill process #t))
+                    (subprocess-wait process))))))
           #:exists 'truncate))
       (display (file->string log))
       (flush-output)
