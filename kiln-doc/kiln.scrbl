@@ -68,6 +68,8 @@ restricted machine-code analysis and QEMU startup/result tests are distinct
 evidence layers. Simulator success is not board support, full-language
 coverage, whole-firmware stack proof or production readiness.
 
+@include-section["api-reference.scrbl"]
+
 @section{License and Support}
 
 Original repository contents are MIT licensed. Third-party dependencies retain

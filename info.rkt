@@ -1,7 +1,7 @@
 #lang info
 (define collection 'multi)
 (define version "0.0.1")
-(define pkg-desc "Kiln embedded platform: architecture and internal frontend feasibility")
+(define pkg-desc "Kiln experimental embedded Racket compiler and development toolkit")
 (define pkg-authors '(turlamai))
 (define license 'MIT)
 (define deps '(["base" #:version "9.3"] "nanopass"))
