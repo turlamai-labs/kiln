@@ -54,11 +54,11 @@ rather than silently changed. LLVM native AOT is the sole initial backend.
 
 @section{Canonical Contracts}
 
-The @hyperlink["https://github.com/turlamai/kiln/blob/main/docs/README.md"]{documentation map}
+The @hyperlink["https://github.com/turlamai-labs/kiln/blob/main/docs/README.md"]{documentation map}
 routes canonical specifications. The
-@hyperlink["https://github.com/turlamai/kiln/blob/main/docs/kiln-cli.md"]{CLI guide}
+@hyperlink["https://github.com/turlamai-labs/kiln/blob/main/docs/kiln-cli.md"]{CLI guide}
 and its
-@hyperlink["https://github.com/turlamai/kiln/blob/main/docs/kiln-cli.zh-CN.md"]{Chinese version}
+@hyperlink["https://github.com/turlamai-labs/kiln/blob/main/docs/kiln-cli.zh-CN.md"]{Chinese version}
 describe experimental commands and limitations.
 
 @section{Validation Boundary}

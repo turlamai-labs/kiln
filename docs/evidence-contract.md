@@ -58,4 +58,4 @@ Run the synthetic positive and malformed fixture suite with `raco test kiln-test
 - **Planned phase probe:** CAP-006 with expected host helper execution and a separately observed target dependency graph. Status is unrun today, not pass because the experiment was described.
 - **Planned device rejection:** CAP-003 must observe the source diagnostic and absence of usable LLVM/native object/ELF outputs. A process exit code alone is insufficient.
 
-Issue [#7](https://github.com/turlamai/kiln/issues/7) must review real and deliberately invalid record examples, choose the encoding and validate completeness/rejection behavior before this contract is called executable. Hardware/release records require the later gates in the roadmap.
+Issue [#7](https://github.com/turlamai-labs/kiln/issues/7) must review real and deliberately invalid record examples, choose the encoding and validate completeness/rejection behavior before this contract is called executable. Hardware/release records require the later gates in the roadmap.

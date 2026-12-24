@@ -2,7 +2,7 @@
 
 Kiln is an unaudited architecture foundation, with no released compiler, runtime or supported hardware. Fixes target main only; no supported release or backport line exists.
 
-Report suspected vulnerabilities through [GitHub private vulnerability reporting](https://github.com/turlamai/kiln/security/advisories/new). Do not open a public issue with exploitable details, secrets, proprietary source, customer data or device keys. Include the affected commit, host/target context, minimal redacted reproduction and expected impact. Coordinate disclosure with the maintainer; no response SLA is offered.
+Report suspected vulnerabilities through [GitHub private vulnerability reporting](https://github.com/turlamai-labs/kiln/security/advisories/new). Do not open a public issue with exploitable details, secrets, proprietary source, customer data or device keys. Include the affected commit, host/target context, minimal redacted reproduction and expected impact. Coordinate disclosure with the maintainer; no response SLA is offered.
 
 ## Trust boundaries
 

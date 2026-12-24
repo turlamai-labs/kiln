@@ -1,6 +1,6 @@
 # M1 reference-product brief and target decision
 
-Revision: 0, 2026-11-16. Scenario accepted by the owner; budgets and target recommendation are proposed. No implementation, hardware measurement, purchase or board qualification has occurred. This document owns the workload and target decision inputs for issue [#5](https://github.com/turlamai/kiln/issues/5).
+Revision: 0, 2026-11-16. Scenario accepted by the owner; budgets and target recommendation are proposed. No implementation, hardware measurement, purchase or board qualification has occurred. This document owns the workload and target decision inputs for issue [#5](https://github.com/turlamai-labs/kiln/issues/5).
 
 ## Useful outcome and boundary
 

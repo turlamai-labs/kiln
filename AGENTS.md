@@ -1,6 +1,6 @@
 # Kiln maintainer contract
 
-At every bounded slice read this file, [documentation map](docs/README.md), [handoff](docs/handoff.md), the assigned issue, and current family [delivery](https://github.com/turlamai/turlamai.github.io/blob/master/docs/PRODUCT-STANDARD.md), [languages](https://github.com/turlamai/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md) and [portfolio](https://github.com/turlamai/turlamai.github.io/blob/master/PORTFOLIO.md) policies. Record starting repository and policy SHAs in the issue/PR. Preserve others' dirty worktrees; use isolated worktrees for concurrent sessions. Declare shared-layer writing in the issue before editing and push coherent commits promptly.
+At every bounded slice read this file, [documentation map](docs/README.md), [handoff](docs/handoff.md), the assigned issue, and current family [delivery](https://github.com/turlamai-labs/turlamai.github.io/blob/master/docs/PRODUCT-STANDARD.md), [languages](https://github.com/turlamai-labs/turlamai.github.io/blob/master/docs/DOCUMENTATION-LANGUAGES.md) and [portfolio](https://github.com/turlamai-labs/turlamai.github.io/blob/master/PORTFOLIO.md) policies. Record starting repository and policy SHAs in the issue/PR. Preserve others' dirty worktrees; use isolated worktrees for concurrent sessions. Declare shared-layer writing in the issue before editing and push coherent commits promptly.
 
 ## Invariants
 

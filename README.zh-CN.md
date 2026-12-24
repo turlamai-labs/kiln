@@ -4,7 +4,7 @@
 
 面向嵌入式系统的 Racket 原生编译器与开发工具。
 
-**当前状态：实验性编译器，尚非经过验证的 MCU SDK。** Kiln 通过 LLVM 将普通 Racket 的受限子集编译为 Cortex-M4 原生机器码。安装后的 CLI 完整流程已通过 Linux 端到端 CI（[验收记录 49115133634](https://github.com/turlamai/kiln/actions/runs/49115133634)）；macOS 和 Windows 也已通过软件包安装测试。M1 阶段审查尚未关闭，没有经过验证的实体板卡。
+**当前状态：实验性编译器，尚非经过验证的 MCU SDK。** Kiln 通过 LLVM 将普通 Racket 的受限子集编译为 Cortex-M4 原生机器码。安装后的 CLI 完整流程已通过 Linux 端到端 CI（[验收记录 49115133634](https://github.com/turlamai-labs/kiln/actions/runs/49115133634)）；macOS 和 Windows 也已通过软件包安装测试。M1 阶段审查尚未关闭，没有经过验证的实体板卡。
 
 ## 第一个工程
 
@@ -41,6 +41,6 @@ kiln run hello --target qemu-mps2-an386 --expect 42
 
 ## 参与和反馈
 
-使用 [Issues](https://github.com/turlamai/kiln/issues)、英文[贡献指南](CONTRIBUTING.md)及[安全政策](SECURITY.md)。分享诊断前请检查并脱敏；Kiln 不会自动上传诊断。[英文文档导航](docs/README.md)提供技术规范真源及双语用户指南。
+使用 [Issues](https://github.com/turlamai-labs/kiln/issues)、英文[贡献指南](CONTRIBUTING.md)及[安全政策](SECURITY.md)。分享诊断前请检查并脱敏；Kiln 不会自动上传诊断。[英文文档导航](docs/README.md)提供技术规范真源及双语用户指南。
 
 采用 [MIT](LICENSE)。第三方授权独立适用，见[第三方政策](THIRD_PARTY_NOTICES.md)。当前无付费版本、支持 SLA 或认证承诺。
