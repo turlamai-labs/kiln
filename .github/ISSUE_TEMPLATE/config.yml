@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Private vulnerability report
-    url: https://github.com/turlamai/kiln/security/advisories/new
+    url: https://github.com/turlamai-labs/kiln/security/advisories/new
     about: Report exploitable security findings privately.

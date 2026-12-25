@@ -4,7 +4,7 @@
 
 A Racket-native compiler and development toolkit for embedded systems.
 
-**Status: experimental compiler, not a qualified MCU SDK.** Kiln compiles a restricted subset of ordinary Racket to native Cortex-M4 code via LLVM. The installed CLI workflow has passed Linux end-to-end CI ([run 49115133634](https://github.com/turlamai/kiln/actions/runs/49115133634)). Package installation is also tested on macOS and Windows. M1 review remains open; no physical board is qualified.
+**Status: experimental compiler, not a qualified MCU SDK.** Kiln compiles a restricted subset of ordinary Racket to native Cortex-M4 code via LLVM. The installed CLI workflow has passed Linux end-to-end CI ([run 49115133634](https://github.com/turlamai-labs/kiln/actions/runs/49115133634)). Package installation is also tested on macOS and Windows. M1 review remains open; no physical board is qualified.
 
 ## First project
 
@@ -41,6 +41,6 @@ Use ordinary `#lang racket/base`, official expansion, Nanopass-based compiler pa
 
 ## Contribute and report
 
-Use [Issues](https://github.com/turlamai/kiln/issues), [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). Review and redact diagnostics before sharing; Kiln does not automatically upload them. The [documentation map](docs/README.md) links canonical English technical contracts and bilingual user guides.
+Use [Issues](https://github.com/turlamai-labs/kiln/issues), [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md). Review and redact diagnostics before sharing; Kiln does not automatically upload them. The [documentation map](docs/README.md) links canonical English technical contracts and bilingual user guides.
 
 [MIT](LICENSE). Third-party licenses remain independent; see [third-party policy](THIRD_PARTY_NOTICES.md). No paid edition, support SLA or certification is offered.

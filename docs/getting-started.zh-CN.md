@@ -24,4 +24,4 @@ raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
 
 若 `kiln` 已链接，先用 `raco pkg show kiln` 检查，不要覆盖其他工作副本。移动仓库后，用 `raco pkg remove kiln` 移除旧注册，再链接所需位置。清理生成手册时，通过文件管理器仅删除 `build/manual`。移除包注册不会删除源码工作副本。
 
-缺少 Scribble/RackUnit 通常意味着安装了最小版 Racket：改用完整 CS 9.3，或通过 `raco pkg` 安装声明的依赖。链接检查错误会指出 Markdown 文件和目标；修复时检查两种语言的对应入口，再重新运行。通过 [Issues](https://github.com/turlamai/kiln/issues)报告缺陷，附上 commit 和脱敏输出；漏洞走[安全政策](../SECURITY.md)的私密入口。目前没有已发布安装包、自动更新机制、支持 SLA 或经过验证的硬件版本。
+缺少 Scribble/RackUnit 通常意味着安装了最小版 Racket：改用完整 CS 9.3，或通过 `raco pkg` 安装声明的依赖。链接检查错误会指出 Markdown 文件和目标；修复时检查两种语言的对应入口，再重新运行。通过 [Issues](https://github.com/turlamai-labs/kiln/issues)报告缺陷，附上 commit 和脱敏输出；漏洞走[安全政策](../SECURITY.md)的私密入口。目前没有已发布安装包、自动更新机制、支持 SLA 或经过验证的硬件版本。
