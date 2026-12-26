@@ -11,26 +11,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   foundation:
-    name: Foundation (${{ matrix.os }})
+    name: Foundation (${{ runner.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-vmpal, windows-latest]
+        os: [[self-hosted, linux, x64], macos-vmpal, [self-hosted, windows, x64]]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144 # v1.16
-        if: runner.os != 'macOS'
-        with:
-          version: '9.3'
-          distribution: full
-          variant: CS
-          architecture: x64
-      - name: Use Racket on the shared macOS runner
-        if: runner.os == 'macOS'
+      - name: Use the Racket preinstalled on the shared runner
         shell: bash
         run: |
-          # Racket is preinstalled in the VMPal macOS virtual machine.
+          # Racket is preinstalled on every shared self-hosted runner.
           version="9.3"
           case "$version" in stable|current) version=9.3 ;; esac
           echo "$HOME/tools/racket-$version/bin" >> "$GITHUB_PATH"
@@ -48,7 +40,7 @@ jobs:
           racket kiln-tools/check-foundation.rkt
           raco test kiln-test
       - name: Verify and execute LLVM host differential corpus
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y llvm-20 clang-20 lld-20 qemu-system-arm
@@ -60,11 +52,11 @@ jobs:
           racket kiln-tools/project-build-smoke.rkt
           racket kiln-tools/cortex-m4-disassembly.rkt clang-20 ld.lld-20 llvm-objdump-20
       - name: Execute bounded Cortex-M4 QEMU regression
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         timeout-minutes: 5
         run: timeout --kill-after=5s 180s racket kiln-tools/cortex-m4-qemu.rkt clang-20 ld.lld-20 qemu-system-arm timeout
       - name: Run experimental project simulator smoke
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         timeout-minutes: 5
         run: timeout --kill-after=5s 180s racket kiln-tools/project-run-smoke.rkt
       - name: Install documentation package
@@ -72,7 +64,7 @@ jobs:
       - name: Smoke test installed CLI
         run: racket kiln-tools/check-installed-cli.rkt
       - name: Exercise installed Kiln end-to-end
-        if: matrix.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         timeout-minutes: 10
         run: timeout --kill-after=5s 480s racket kiln-tools/project-e2e-smoke.rkt
       - name: Check package dependency declarations
@@ -81,7 +73,7 @@ jobs:
         run: raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: foundation-manual-${{ matrix.os }}
+          name: foundation-manual-${{ runner.os }}
           path: build/manual
           if-no-files-found: error
           retention-days: 30
@@ -89,7 +81,7 @@ jobs:
     name: Foundation gate
     if: always()
     needs: [foundation]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Require every host result
         env:
