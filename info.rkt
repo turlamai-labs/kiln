@@ -1,4 +1,6 @@
 #lang info
+
+(define name "kiln")
 (define collection 'multi)
 (define version "0.0.1")
 (define pkg-desc "Kiln experimental embedded Racket compiler and development toolkit")
