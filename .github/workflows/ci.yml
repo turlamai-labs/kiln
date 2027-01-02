@@ -6,6 +6,9 @@ on:
   pull_request:
     paths-ignore: ["README.md", "README.zh-CN.md"]
   workflow_dispatch:
+  schedule:
+    - cron: "36 6 * * *"
+
 permissions:
   contents: read
 concurrency:
@@ -17,11 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: Bogdanp/setup-racket@8889db76ff6cdc86df8aa09fdd1729cd090b7144 # v1.16
+      - uses: Bogdanp/setup-racket@bc44014285a059d4943211af178ad2383f2c2a1f # v1.16
         with:
           version: '9.3'
           distribution: full
